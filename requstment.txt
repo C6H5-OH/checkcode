@@ -1,0 +1,220 @@
+# CheckCode - 环境与依赖要求
+
+## 概览
+
+CheckCode 包含四个组件，各自有不同的开发环境要求。
+
+| 组件 | 主要语言 | 构建工具 |
+|------|----------|----------|
+| Cloud Relay Server | Rust | Cargo / Docker |
+| Android App | Kotlin | Gradle + Android SDK |
+| Desktop App | Rust + TypeScript | Cargo + npm + Tauri CLI |
+| Browser Extension | JavaScript | 无需构建 |
+
+---
+
+## 1. Cloud Relay Server
+
+### 开发环境
+
+| 依赖 | 最低版本 | 说明 |
+|------|----------|------|
+| Rust | 1.75+ | `rustup` 安装 |
+| Cargo | 随 Rust 安装 | Rust 包管理器 |
+
+### 运行环境（部署目标）
+
+| 依赖 | 最低版本 | 说明 |
+|------|----------|------|
+| Docker | 20.10+ | 容器化部署（推荐） |
+| 或: Linux 系统 | - | 直接运行编译产物 |
+
+### 服务器配置
+
+| 资源 | 最低要求 | 推荐 |
+|------|----------|------|
+| CPU | 1 核 | 1 核 |
+| 内存 | 512 MB | 1 GB |
+| 磁盘 | 5 GB | 10 GB |
+| 网络 | 公网 IP + 开放 8080 端口 | - |
+
+### 推荐服务器系统
+
+- **Ubuntu Server 22.04 LTS**（推荐，支持到 2027 年）
+- Debian 12
+- Alpine Linux（Docker 场景极简选择）
+
+---
+
+## 2. Android App
+
+### 开发环境
+
+| 依赖 | 最低版本 | 说明 |
+|------|----------|------|
+| Android Studio | 2024.1+ | 或使用命令行工具 |
+| Android SDK | API 36 | compileSdk / targetSdk |
+| JDK | 17 | Android Gradle Plugin 要求 |
+| Kotlin | 2.1.0 | 项目配置版本 |
+| Gradle | 8.9+ | 项目自带 wrapper |
+
+### 运行环境（目标设备）
+
+| 要求 | 说明 |
+|------|------|
+| Android 版本 | 8.0 (API 26) 及以上 |
+| 权限 | `RECEIVE_SMS`、`READ_SMS`、`POST_NOTIFICATIONS`（Android 13+） |
+| 安装方式 | 侧载（sideload），需在设置中允许安装未知来源应用 |
+
+### Android 16 (API 36) 特别说明
+
+- 前台服务类型必须声明为 `specialUse`，需在 Manifest 中指定
+- `RECEIVE_SMS` 广播在后台可能受限，需配合 Foreground Service 使用
+- 侧载应用不受 Google Play SMS 权限政策限制，但系统权限弹窗仍需用户手动授权
+
+---
+
+## 3. Desktop App (Tauri v2)
+
+### 开发环境
+
+| 依赖 | 最低版本 | 说明 |
+|------|----------|------|
+| Rust | 1.75+ | Tauri v2 要求 |
+| Node.js | 18+ | 前端构建 |
+| npm | 9+ | 随 Node.js 安装 |
+| Tauri CLI | 2.x | `npm install -g @tauri-apps/cli@^2` |
+
+### Windows 10 运行环境
+
+| 依赖 | 说明 |
+|------|------|
+| WebView2 | Win10 1803+ 已内置；旧版本需手动安装 [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) |
+
+### Ubuntu 20.04 运行环境
+
+| 依赖 | 安装命令 | 说明 |
+|------|----------|------|
+| libwebkit2gtk-4.1-dev | `sudo apt install libwebkit2gtk-4.1-dev` | Tauri 核心 UI 依赖 |
+| libgtk-3-dev | `sudo apt install libgtk-3-dev` | GTK3 开发库 |
+| libayatana-appindicator3-dev | `sudo apt install libayatana-appindicator3-dev` | 系统托盘支持 |
+| librsvg2-dev | `sudo apt install librsvg2-dev` | SVG 渲染 |
+| libdbus-1-dev | `sudo apt install libdbus-1-dev` | 系统通知支持 |
+| libssl-dev | `sudo apt install libssl-dev` | TLS 支持 |
+
+**Ubuntu 20.04 WebKitGTK 兼容性问题：**
+
+Ubuntu 20.04 默认源的 WebKitGTK 版本为 2.32，低于 Tauri v2 要求的 2.40+。解决方案：
+
+1. **AppImage 打包（推荐）**：在构建时打包为 AppImage，内嵌运行时依赖
+2. **PPA 升级**：`sudo add-apt-repository ppa:webkitteam/ppa && sudo apt upgrade` — 可能影响系统稳定性
+3. **在更高版本系统上构建**：在 Ubuntu 22.04+ 上构建 AppImage，然后在 20.04 上运行
+
+Ubuntu 20.04 一键安装所有开发依赖：
+```bash
+sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev \
+  libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev \
+  libssl-dev build-essential pkg-config
+```
+
+> **注意**：如果 `libwebkit2gtk-4.1-dev` 在 Ubuntu 20.04 默认源中不可用，需先添加 PPA：
+> ```bash
+> sudo add-apt-repository ppa:webkitteam/ppa
+> sudo apt update
+> ```
+
+---
+
+## 4. Browser Extension
+
+### 开发环境
+
+无需构建工具，直接加载源码目录。
+
+### 支持的浏览器
+
+| 浏览器 | 最低版本 | Manifest 版本 |
+|--------|----------|---------------|
+| Google Chrome | 88+ | V3 |
+| Microsoft Edge | 88+ | V3 |
+| Mozilla Firefox | 109+ | V3 |
+
+### 加载方式
+
+1. 打开浏览器扩展管理页面（`chrome://extensions/` 或 `edge://extensions/`）
+2. 开启「开发者模式」
+3. 点击「加载已解压的扩展程序」
+4. 选择项目根目录下的 `extension/` 文件夹
+
+扩展需要桌面端 App 在运行（本地 WebSocket `ws://127.0.0.1:17321`）。
+
+---
+
+## 开发环境快速搭建
+
+### 从零开始的完整步骤
+
+**1. 安装 Rust**
+```bash
+# Linux / macOS / Windows (Git Bash)
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# Windows 也可以用 winget
+winget install Rustlang.Rustup
+```
+
+**2. 安装 Node.js**
+```bash
+# 使用 nvm（推荐）
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash
+nvm install 20
+
+# Windows 使用 winget
+winget install OpenJS.NodeJS.LTS
+```
+
+**3. 安装 Android 开发工具**
+- 下载 [Android Studio](https://developer.android.com/studio)
+- 在 SDK Manager 中安装 Android SDK 36
+- 配置 JDK 17（Android Studio 自带）
+
+**4. 安装 Tauri CLI**
+```bash
+npm install -g @tauri-apps/cli@^2
+```
+
+**5. Linux 系统依赖**（仅 Ubuntu/Debian）
+```bash
+sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev \
+  libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev \
+  libssl-dev build-essential pkg-config
+```
+
+---
+
+## Docker 部署（Cloud Relay）
+
+```bash
+# 构建镜像
+docker build -t checkcode-relay ./server
+
+# 运行
+docker run -d \
+  --name checkcode-relay \
+  -p 8080:8080 \
+  -e RELAY_ADDR=0.0.0.0:8080 \
+  --restart unless-stopped \
+  checkcode-relay
+```
+
+生产环境建议搭配 Nginx/Caddy 反向代理，配置 WSS（WebSocket over TLS）。
+
+---
+
+## 环境变量
+
+| 变量 | 默认值 | 适用组件 | 说明 |
+|------|--------|----------|------|
+| `RELAY_ADDR` | `0.0.0.0:8080` | Server | 监听地址 |
+| `RELAY_URL` | `ws://127.0.0.1:8080` | Desktop | Cloud Relay 连接地址 |
+| `RELAY_SERVER` | `ws://10.0.2.2:8080` | Android | Cloud Relay 连接地址（模拟器用 10.0.2.2） |

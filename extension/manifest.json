@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "CheckCode AutoFill",
+  "version": "0.1.0",
+  "description": "Auto-fill SMS verification codes from CheckCode desktop app",
+  "permissions": ["activeTab"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}
